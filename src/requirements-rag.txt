@@ -1,0 +1,41 @@
+# ---- RAG pipeline environment ----
+# Install in its own venv, separate from Airflow:
+#   python -m venv venv-rag
+#   source venv-rag/bin/activate   (Windows: venv-rag\Scripts\activate)
+#   pip install --upgrade pip
+#   pip install -r requirements-rag.txt
+
+# LangChain ecosystem (aligned versions)
+langchain==0.2.13
+langchain-core==0.2.43
+langchain-community==0.2.12
+langchain-text-splitters==0.2.4
+langchain-huggingface==0.0.3
+langsmith==0.1.147
+
+# Vector search
+faiss-cpu==1.7.4
+
+# Embeddings / models
+# NOTE: sentence-transformers>=2.7 is required to be compatible with
+# transformers==4.41.2 / huggingface_hub>=0.23 (older 2.2.2 breaks with
+# "cannot import name 'cached_download'")
+sentence-transformers==2.7.0
+transformers==4.41.2
+huggingface_hub==0.23.4
+
+# Install CPU-only torch to avoid pulling multi-GB CUDA libraries.
+# If you actually have a GPU and want CUDA, remove the --extra-index-url
+# line below and just use: torch==2.2.0
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.2.0
+
+# PDF parsing
+pypdf==4.0.0
+
+# API layer
+fastapi==0.110.0
+uvicorn[standard]==0.29.0
+
+# Utilities
+python-dotenv==1.0.0

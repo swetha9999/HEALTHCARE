@@ -1,0 +1,22 @@
+# ---- Airflow orchestration environment ----
+# Install in its own venv, separate from the RAG stack:
+#   python -m venv venv-airflow
+#   source venv-airflow/bin/activate
+#   pip install --upgrade pip
+
+# Airflow requires using its official constraints file to install cleanly -
+# this pins every transitive dependency to versions Airflow is tested against,
+# which is what avoids the resolver backtracking/space blowup.
+# Run this exact command (adjust python version if needed):
+#
+#   AIRFLOW_VERSION=2.9.1
+#   PYTHON_VERSION="$(python --version | cut -d ' ' -f 2 | cut -d '.' -f 1-2)"
+#   CONSTRAINT_URL="https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
+#   pip install "apache-airflow==${AIRFLOW_VERSION}" --constraint "${CONSTRAINT_URL}"
+
+apache-airflow==2.9.1
+
+# If your DAGs need pyspark, install it in this env too (not the RAG env) -
+# Airflow's constraints file will keep it aligned with everything else here.
+pyspark==3.5.0
+python-dotenv==1.0.0
