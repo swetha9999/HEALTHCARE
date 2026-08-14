@@ -3,15 +3,16 @@ from datetime import datetime, timedelta
 from airflow import DAG
 from airflow.operators.python import PythonOperator
 
-# Use virtual environment python executable
-VENV_PYTHON = "/mnt/c/Users/HP/OneDrive/Documents/HEALTH_CARE/.venv/bin/python"
+# Use the RAG virtual environment - NOT .venv, and NOT venv-airflow.
+# This is where langchain / torch / transformers / faiss are actually installed.
+VENV_PYTHON = "/mnt/c/Users/HP/OneDrive/Documents/HEALTH_CARE/src/venv-rag/bin/python"
 
 # Full path to your project's src directory
 SRC_DIR = "/mnt/c/Users/HP/OneDrive/Documents/HEALTH_CARE/src"
 
 def run_script(script_name):
     script_path = f"{SRC_DIR}/{script_name}"
-    subprocess.run([VENV_PYTHON, script_path], check=True)
+    subprocess.run([VENV_PYTHON, script_path], check=True, cwd=SRC_DIR)
 
 default_args = {
     "owner": "lalitha",
@@ -25,27 +26,27 @@ with DAG(
     start_date=datetime(2026, 8, 8),
     schedule_interval="@daily",
     catchup=False,
-    description="Healthcare RAG pipeline orchestration"
+    description="Healthcare RAG pipeline orchestration - keeps the FAISS index fresh",
 ) as dag:
 
     load_docs = PythonOperator(
         task_id="load_docs",
-        python_callable=lambda: run_script("load.py")
+        python_callable=lambda: run_script("load.py"),
     )
 
     embed_docs = PythonOperator(
         task_id="embed_docs",
-        python_callable=lambda: run_script("embed.py")
+        python_callable=lambda: run_script("embed.py"),
     )
 
-    query_model = PythonOperator(
-        task_id="query_model",
-        python_callable=lambda: run_script("query.py")
-    )
+    # NOTE: query_model and deploy_app were removed from this DAG on purpose:
+    #   - query.py uses input(), which blocks forever with no terminal attached
+    #     in Airflow's task runner -> the task would hang indefinitely.
+    #   - app.py runs a live FastAPI/uvicorn server that never exits -> it's a
+    #     persistent service, not a batch step, and would also hang forever
+    #     and block this DAG run permanently.
+    # Run app.py separately and keep it running continuously (see chat for how) -
+    # it reads faiss_index fresh from disk each time it (re)starts, so it will
+    # pick up whatever embed_docs produces here once you restart it.
 
-    deploy_app = PythonOperator(
-        task_id="deploy_app",
-        python_callable=lambda: run_script("app.py")
-    )
-
-    load_docs >> embed_docs >> query_model >> deploy_app
+    load_docs >> embed_docs
