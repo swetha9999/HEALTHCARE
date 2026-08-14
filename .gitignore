@@ -1,6 +1,11 @@
-.venv/
-__pycache__/
-*.pyc
-*.log
-.DS_Store
-
+venv-airflow/
+src/venv-rag/
+faiss_index/
+src/faiss_index/
+airflow/logs/
+airflow/airflow.db
+airflow/airflow.db.bak
+airflow/airflow-webserver.pid
+airflow/standalone_admin_password.txt
+airflow/dags_backup/
+*.bak
