@@ -1,0 +1,5 @@
+A university/hospital/training institute has hundreds of policy PDFs, handbooks, and manuals that staff can't easily search — they either don't know which document has the answer, or end up reading outdated versions.
+I built a RAG pipeline that solves this: an Airflow-orchestrated batch job ingests every PDF, chunks it, converts the chunks into vector embeddings, and stores them in a FAISS index — refreshed automatically whenever new documents are added.
+A FastAPI service handles the real-time side: it takes a plain-English question, retrieves the most relevant passages by meaning (not just keyword match), and feeds only that grounded context to a small local LLM, which answers strictly from what it's given rather than guessing. 
+The result: instant, accurate answers sourced from the institute's actual current documents, with no manual searching and no re-indexing effort when policies change.
+It's the same "keep derived data fresh and reliable" discipline as a medallion-architecture data pipeline, just applied to a vector index instead of a warehouse table.
